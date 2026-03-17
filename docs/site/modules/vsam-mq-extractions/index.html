@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VSAM MQ Extractions - User Story Development Guide</title>
+    <style>
+        body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; margin: 0; background:#eef2ff; }
+        .container { max-width: 1000px; margin: 0 auto; padding: 10px 24px 60px; }
+        .header { background: linear-gradient(135deg, #0ea5e9 0%, #6366f1 100%); color:#fff; padding:34px 24px 28px; border-radius:0 0 20px 20px; }
+        section { background:#fff; border-radius:16px; padding:20px 24px; margin:20px 0; box-shadow:0 25px 45px rgba(79, 70, 229, .12); }
+        ul { padding-left:20px; }
+        pre { background:#0f172a; color:#e0e7ff; padding:16px; border-radius:12px; overflow:auto; }
+        footer { text-align:right; font-size:.9em; color:#475569; }
+        a { color:#2563eb; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>📦 VSAM MQ Extractions</h1>
+            <p>Documenting the MQ request/response patterns that surface VSAM data to async clients.</p>
+        </header>
+
+        <section>
+            <h2>📋 Overview</h2>
+            <p><strong>Purpose:</strong> Demonstrate MQ-triggered system date and account detail inquiries that read VSAM records and respond through MQ reply queues.</p>
+            <p><strong>Business Context:</strong> This module proves a migration pattern where VSAM-backed mainframe logic is exposed via MQ, letting integration partners consume data asynchronously.</p>
+        </section>
+
+        <section>
+            <h2>🎯 User Story Development Guide</h2>
+            <h3>📝 Templates</h3>
+            <ul>
+                <li>As an integration partner, I want to send an `ACCT-REQUEST-MSG` to `CARDDEMO.REQUEST.QUEUE` and receive `ACCT-RESPONSE-MSG` within 1 s so data stays synchronized.</li>
+                <li>As an operations lead, I want to replay `CDRD` to verify MQ connectivity without editing VSAM records.</li>
+                <li>As a developer, I want to add debugging fields to `CODATE01` that log MQ correlation IDs so troubleshooting is faster.</li>
+            </ul>
+
+            <h3>⚡ Acceleration Factors</h3>
+            <ul>
+                <li><strong>Message formats:</strong> Copybooks `ACCT-REQUEST-MSG`/`ACCT-RESPONSE-MSG` define payload layout and ensure consistent serialization.</li>
+                <li><strong>CICS transaction pairing:</strong> `CDRD`/`CODATE01` and `CDRA`/`COACCT01` already consume the MQ messages and present BMS screens for manual verification.</li>
+                <li><strong>MQ configuration:</strong> Provided `csd` definitions and MQ connections (`MQCONN`, `MQQUEUE`) let new stories assume queue names exist.</li>
+            </ul>
+
+            <h3>📊 Complexity Guidelines</h3>
+            <ul>
+                <li><strong>Simple (1-2 pts):</strong> Add a new correlation logging line inside `COACCT01`.</li>
+                <li><strong>Medium (3-5 pts):</strong> Implement a new MQ attribute (e.g., MQMD fields) and adjust copybooks accordingly.</li>
+                <li><strong>Complex (5-8 pts):</strong> Introduce encryption for account payloads before writing to MQ and decrypting upon receipt.</li>
+            </ul>
+        </section>
+
+        <section>
+            <h2>🔧 Technical Foundation</h2>
+            <h3>🗂️ Key Components</h3>
+            <ul>
+                <li><strong>Programs:</strong> `CODATE01`/`COACCT01` implement MQ request/response flows, reading VSAM (`ACCTDATA`, `CARDDATA`) to build replies.</li>
+                <li><strong>Copybooks:</strong> `ACCT-REQUEST-MSG`, `ACCT-RESPONSE-MSG`, `DATE-REQUEST-MSG`, and `DATE-RESPONSE-MSG` provide structured MQ payloads.</li>
+                <li><strong>BMS maps:</strong> `CDRD`/`CDRA` screens exist for manual verification and PF-key actions.</li>
+            </ul>
+
+            <h3>🔗 Dependencies</h3>
+            <ul>
+                <li><strong>MQ queues:</strong> `CARDDEMO.REQUEST.QUEUE`/`.RESPONSE.QUEUE` must be defined and connected via CICS MQCONN resources.</li>
+                <li><strong>VSAM source:</strong> Account and card data in `ACCTDATA`/`CARDDATA` are required to respond to inquiries.</li>
+                <li><strong>Scheduler:</strong> Use Control-M jobs to ensure MQ listeners (if simulated) run when story automation expects responses.</li>
+            </ul>
+
+            <h3>🌐 Public Interfaces</h3>
+            <pre><code>ACCT-REQUEST-MSG / ACCT-RESPONSE-MSG (copybooks define fields)<br/>DATE-REQUEST-MSG / DATE-RESPONSE-MSG<br/>Transaction CDRD (System date) and CDRA (account lookup)<br/>MQ queues: CARDDEMO.REQUEST.QUEUE, CARDDEMO.RESPONSE.QUEUE</code></pre>
+        </section>
+
+        <section>
+            <h2>✅ Acceptance Criteria Examples</h2>
+            <ul>
+                <li>`CDRA` acknowledges message correlation ID and responds with matching MQMD to avoid misrouted payloads.</li>
+                <li>`CODATE01` returns the current system date formatted like `CCRD` expects and logs a successful MQ response.</li>
+                <li>Account requests referencing non-existent account numbers return a standardized error record instead of crashing the program.</li>
+            </ul>
+        </section>
+
+        <footer>
+            <p><a href="../../index.html">← Back to Index</a></p>
+            <p><em>Last updated: 2026-03-17</em></p>
+        </footer>
+    </div>
+</body>
+</html>

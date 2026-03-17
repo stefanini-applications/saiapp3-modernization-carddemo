@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JCL Utilities - User Story Development Guide</title>
+    <style>
+        body { font-family: 'Courier New', Courier, monospace; margin: 0; background:#0f172a; color:#f8fafc; }
+        .container { max-width: 980px; margin: 0 auto; padding: 10px 24px 60px; }
+        .header { background: linear-gradient(135deg, #0ea5e9 0%, #38bdf8 100%); color:#011627; padding:34px 24px 28px; border-radius:0 0 20px 20px; }
+        section { background:#111827; border-radius:16px; padding:20px 24px; margin:20px 0; box-shadow:0 20px 35px rgba(15, 23, 42, .65); }
+        h2 { margin-top:0; color:#e0f2fe; }
+        ul { padding-left:20px; }
+        pre { background:#020617; color:#cbd5f5; padding:16px; border-radius:12px; overflow:auto; }
+        footer { text-align:right; font-size:.9em; color:#94a3b8; }
+        a { color:#38bdf8; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>📦 JCL Utilities</h1>
+            <p>Operational batch jobs that seed datasets, transform data, and support downstream modules.</p>
+        </header>
+
+        <section>
+            <h2>📋 Overview</h2>
+            <p><strong>Purpose:</strong> Provide the JCL assets that create VSAM datasets, run FTP/TXT2PDF utilities, and orchestrate batch transformations for the entire CardDemo ecosystem.</p>
+            <p><strong>Business Context:</strong> Each JCL job can be treated as a component API for dataset lifecycle management that Product Owners can mention when writing data preparation or cleanup stories.</p>
+        </section>
+
+        <section>
+            <h2>🎯 User Story Development Guide</h2>
+            <h3>📝 Templates</h3>
+            <ul>
+                <li>As a batch ops engineer, I want `ACCTFILE` to rebuild the account dataset before opening CICS so the online processes see refreshed data.</li>
+                <li>As an integration tester, I want `FTPJCL` to push sample datasets to partner directories after a nightly run.</li>
+                <li>As a QA lead, I want `TXT2PDF1.JCL` to format statement reports so product marketing can review them.</li>
+            </ul>
+
+            <h3>⚡ Acceleration Factors</h3>
+            <ul>
+                <li><strong>Job templates:</strong> Standard PROC parms (e.g., dataset names, region sizes) live in `app/proc` and `app/ctl`, so new jobs can reuse definitions.</li>
+                <li><strong>Copybooks:</strong> Data structures referenced by each job (e.g., `CVACT01Y`) ensure the JCL read/write layouts align with COBOL programs.</li>
+                <li><strong>Reporting:</strong> `TRANREPT`, `CREASTMT`, and `CREASTMT.JCL` produce familiar outputs to stakeholders, accelerating acceptance discussions.</li>
+            </ul>
+
+            <h3>📊 Complexity Guidelines</h3>
+            <ul>
+                <li><strong>Simple (1-2 pts):</strong> Update a JCL parameter such as the HLQ prefix or log dataset name.</li>
+                <li><strong>Medium (3-5 pts):</strong> Add a step that streams a newly defined dataset via `FTPJCL` to partners.</li>
+                <li><strong>Complex (5-8 pts):</strong> Introduce a conditional step that runs `TXT2PDF1` only when the previous compute job finishes within a threshold.</li>
+            </ul>
+        </section>
+
+        <section>
+            <h2>🔧 Technical Foundation</h2>
+            <h3>🏗️ Key Components</h3>
+            <ul>
+                <li><strong>Dataset loaders:</strong> Jobs `ACCTFILE`, `CARDFILE`, `CUSTFILE`, `TRANFILE`, `DISCGRP`, `TRANCATG`, `TRANTYPE` provision VSAM data consumed by online transactions.</li>
+                <li><strong>Utility jobs:</strong> `FTPJCL`, `TXT2PDF1.JCL`, `REPTFILE`, `READ*` jobs, and `TXT2PDF` support external integrations and reporting.</li>
+                <li><strong>Control libraries:</strong> `app/proc` and `app/ctl` contain datas definitions and job steps that standardize dataset naming and region parameters.</li>
+            </ul>
+
+            <h3>🔗 Dependencies</h3>
+            <ul>
+                <li><strong>HLQ naming:</strong> Jobs expect a configured high-level qualifier (e.g., `AWS.M2.CARDDEMO`) so dataset references match existing VSAM names.</li>
+                <li><strong>Scheduler triggers:</strong> CA7/Control-M jobs call these JCLs in the nightly chains; update definitions before enabling new jobs.</li>
+                <li><strong>Copybook alignment:</strong> Each job uses matching `cpy` definitions to keep COBOL data structures and JCL control statements aligned.</li>
+            </ul>
+
+            <h3>🌐 Public Interfaces</h3>
+            <pre><code>JCL Job ACCTFILE - load account VSAM dataset<br/>JCL Job CARDFILE - load card VSAM dataset<br/>FTPJCL - transfer datasets off-platform<br/>TXT2PDF1.JCL - format statements<br/>TRANFILE / TRANIDX / POSTTRAN - support transaction data movement</code></pre>
+        </section>
+
+        <section>
+            <h2>✅ Acceptance Criteria Examples</h2>
+            <ul>
+                <li>`ACCTFILE` succeeds with zero abends and updates `ACCTDATA` before `OPENFIL` reopens files.</li>
+                <li>`FTPJCL` includes error handling that posts a JES report when destinations are unreachable.</li>
+                <li>`TXT2PDF1.JCL` produces a PDF with required statement headers and stores it in the `_PDF` dataset.</li>
+            </ul>
+        </section>
+
+        <footer>
+            <p><a href="../../index.html">← Back to Index</a></p>
+            <p><em>Last updated: 2026-03-17</em></p>
+        </footer>
+    </div>
+</body>
+</html>

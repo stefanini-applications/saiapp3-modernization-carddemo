@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transaction Type DB2 - User Story Development Guide</title>
+    <style>
+        body { font-family: 'Segoe UI', system-ui, sans-serif; margin: 0; background:#fdf2f8; color:#1f1f1f; }
+        .container { max-width: 960px; margin: 0 auto; padding: 12px 24px 60px; }
+        .header { background: linear-gradient(135deg, #e11d48 0%, #ec4899 100%); color:#fff; padding: 34px 22px 28px; border-radius: 0 0 18px 18px; }
+        section { background:#fff; border-radius:16px; padding:20px 24px; margin:24px 0; box-shadow:0 15px 40px rgba(14, 165, 233, .12); }
+        ul { padding-left:20px; }
+        pre { background:#0f172a; color:#e0f2fe; padding:16px; border-radius:12px; overflow:auto; }
+        footer { text-align:right; font-size:.9em; color:#475569; }
+        a { color:#be185d; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>📦 Transaction Type DB2</h1>
+            <p>Stand-alone module for DB2-backed reference data and its integration patterns.</p>
+        </header>
+
+        <section>
+            <h2>📋 Overview</h2>
+            <p><strong>Purpose:</strong> Expose CRUD management for transaction-type metadata stored in DB2 while keeping VSAM reconciled via nightly extracts.</p>
+            <p><strong>Business Context:</strong> Enables admin personas to govern transaction types centrally and demonstrates embedded SQL, forward/backward cursor navigation, and DB2-to-VSAM export patterns.</p>
+        </section>
+
+        <section>
+            <h2>🎯 User Story Development Guide</h2>
+            <h3>📝 US Templates</h3>
+            <ul>
+                <li>As an admin, I want to add a transaction type through `CTTU` so that downstream VSAM lists include the new code.</li>
+                <li>As an operations lead, I want `TRANEXTR` to export DB2 tables weekly so VSAM-compatible files stay in sync.</li>
+                <li>As a developer, I want `CTLI` to support forward/backward paging using DB2 cursors so narratives can explain experiences tied to `COTRTLIC`.</li>
+            </ul>
+
+            <h3>⚡ Acceleration Factors</h3>
+            <ul>
+                <li><strong>Embedded SQL templates:</strong> `dcl` and `cbl` directories contain precompiler entries for commit/rollback, letting new programs reuse SQLCA handling.</li>
+                <li><strong>DDL scripts:</strong> `CREADB21` job and `ddl` files already define tables `TRANSACTION_TYPE`/`TRANSACTION_TYPE_CATEGORY`, so story acceptance can focus on referential constraints.</li>
+                <li><strong>Admin Menu integration:</strong> Options 5/6 show in `CA00` once the module is installed; rely on that to demonstrate gating.</li>
+            </ul>
+
+            <h3>📊 Complexity Guidelines</h3>
+            <ul>
+                <li><strong>Simple (1-2 pts):</strong> Add a field to `CTTU` detail lines with minimal DB2 impact.</li>
+                <li><strong>Medium (3-5 pts):</strong> Implement soft-delete logic that handles referential constraints across both DB2 tables and exported VSAM files.</li>
+                <li><strong>Complex (5-8 pts):</strong> Build a reporting screen that joins `TRANSACTION_TYPE_CATEGORY` with `AUTHFRDS` to show fraud-flagged categories.</li>
+            </ul>
+        </section>
+
+        <section>
+            <h2>🔧 Technical Foundation</h2>
+            <h3>🏗️ Key Components</h3>
+            <ul>
+                <li><strong>CICS transactions:</strong> `CTTU`/`COTRTUPC` for add/edit, `CTLI`/`COTRTLIC` for list/update/delete with DB2 cursors.</li>
+                <li><strong>Batch jobs:</strong> `TRANEXTR` extracts DB2 data to VSAM; `MNTTRDB2` updates DB2 tables in batch contexts.</li>
+                <li><strong>DB2 schema:</strong> Tables `TRANSACTION_TYPE` and `TRANSACTION_TYPE_CATEGORY` with PK/FK constraints defined by `ddl` scripts.</li>
+            </ul>
+
+            <h3>🔗 Dependencies</h3>
+            <ul>
+                <li><strong>DB2 subsystem:</strong> Must have CICS connection, plan `DB201PLN`, and tables created before enabling transactions.</li>
+                <li><strong>VSAM export:</strong> `TRANEXTR` output feeds `TRANEXTR` dataset used by base transactions; scheduling ensures new records appear within one weekly run.</li>
+                <li><strong>Admin menu:</strong> Options 5/6 only appear when this module is compiled and installed.</li>
+            </ul>
+
+            <h3>🌐 Public Interfaces</h3>
+            <pre><code>CTTU/COTRTUPC - add/edit transaction types with embedded SQL<br/>CTLI/COTRTLIC - list/update/delete via DB2 cursors<br/>TRANEXTR job - weekly export to VSAM<br/>MNTTRDB2 job - batch maintenance of transaction type info</code></pre>
+        </section>
+
+        <section>
+            <h2>✅ Acceptance Criteria Examples</h2>
+            <ul>
+                <li>`CTTU` checks uniqueness in DB2 and returns SQLCA messages when duplicates exist, then commits once validation passes.</li>
+                <li>`CTLI` supports PF7/PF8 to page through DB2 resultsets and updates VSAM files after `TRANEXTR` runs.</li>
+                <li>`TRANEXTR` exports to a VSAM file consumed by `CT00`/`COTRN00`, ensuring transaction-type label parity.</li>
+            </ul>
+        </section>
+
+        <footer>
+            <p><a href="../../index.html">← Back to Index</a></p>
+            <p><em>Last updated: 2026-03-17</em></p>
+        </footer>
+    </div>
+</body>
+</html>

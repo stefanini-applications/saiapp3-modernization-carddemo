@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Core Card Demo - User Story Development Guide</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; margin: 0; background:#f7f8fb; color:#1a202c; }
+        .container { max-width: 1000px; margin: 0 auto; padding: 10px 24px 64px; }
+        .header { background: linear-gradient(135deg, #1f4ed8 0%, #2563eb 100%); color: #fff; padding: 34px 24px 28px; border-radius: 0 0 18px 18px; }
+        h1 { margin-top: 0; }
+        section { background: #fff; border-radius: 16px; box-shadow: 0 15px 35px rgba(15,23,42,.08); padding: 20px 24px; margin: 24px 0; }
+        h2 { margin-top: 0; }
+        ul { padding-left: 20px; }
+        .grid { display: grid; gap: 18px; }
+        pre { background: #0f172a; color: #e2e8f0; padding: 14px; border-radius: 8px; overflow-x: auto; }
+        footer { text-align: right; font-size: .9em; color: #475569; }
+        a { color: #2563eb; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>📦 Core Card Demo</h1>
+            <p>Guide for developing User Stories across the base CICS and batch behaviors.</p>
+        </header>
+
+        <section class="overview">
+            <h2>📋 Overview</h2>
+            <p><strong>Purpose:</strong> Deliver the essential online and batch experiences for regular and admin users: account/card management, transaction processing, and billing.</p>
+            <p><strong>Business Context:</strong> This module powers the main value stream demonstrated to AWS/partner customers: CICS transactions backed by VSAM records, executed synchronously via BMS maps and backed by nightly JCL jobs that keep datasets consistent.</p>
+        </section>
+
+        <section class="us-guide">
+            <h2>🎯 User Story Development Guide</h2>
+            <h3>📝 Module-Specific US Templates</h3>
+            <ul>
+                <li><strong>Account Visibility:</strong> As a regular user, I want to view account balances on `CAVW` so that I can confirm my available credit before spending.</li>
+                <li><strong>Card Maintenance:</strong> As an admin, I want to update card activation flags via `CCUP` so that dormant cards are re-enabled confidently.</li>
+                <li><strong>Transaction Workflow:</strong> As a banker, I want `CT02` to post new transactions into `DALYTRAN` so downstream reports reflect daily activity.</li>
+            </ul>
+
+            <h3>⚡ Development Acceleration Factors</h3>
+            <ul>
+                <li><strong>VSAM Copybooks:</strong> Reusable structures under `app/cpy/` (e.g., `CVACT01Y.cpy`) ensure consistent layout on CICS programs, reducing field mapping work.</li>
+                <li><strong>BMS Map Patterns:</strong> Transactional BMS files (e.g., `COACTUP.bms`, `COTRN00.bms`) provide PF-key navigation and response areas, so new screens reuse existing layouts instead of building from scratch.</li>
+                <li><strong>Batch Jobs:</strong> `ACCTFILE`, `CARDFILE`, `CUSTFILE` provide dataset loaders that can be reused or extended when new data requirements emerge.</li>
+            </ul>
+
+            <h3>📊 Complexity Guidelines</h3>
+            <ul>
+                <li><strong>Simple (1-2 pts):</strong> Adjusting a single BMS screen label or enabling a new PF key in `COBIL00`.</li>
+                <li><strong>Medium (3-5 pts):</strong> Adding validation logic to `COACTUPC` and updating `CVACT01Y` copybook mappings.</li>
+                <li><strong>Complex (5-8 pts):</strong> Implementing a multi-screen flow that touches account view, transaction list, and billing, requiring new VSAM fields and batch backfill.</li>
+            </ul>
+        </section>
+
+        <section class="technical">
+            <h2>🔧 Technical Foundation</h2>
+            <h3>🏗️ Key Components</h3>
+            <ul>
+                <li><strong>BMS + COBOL pairs:</strong> Mapset `.bms` files drive screens (e.g., `COACTVW` → `COACTVWC`), enabling PF key flows without JavaScript.</li>
+                <li><strong>Copybooks:</strong> Shared data models (`CVACT01Y`, `CVACT02Y`, `CVTRA06Y`) guarantee field consistency across programs and batches.</li>
+                <li><strong>JCL jobs:</strong> Dataset loaders (`ACCTFILE`, `CARDFILE`, `TRANFILE`), transformation jobs (`TRANIDX`), and utilities (`TXT2PDF1`) keep data synchronized.</li>
+            </ul>
+
+            <h3>🔗 Dependencies</h3>
+            <ul>
+                <li><strong>VSAM datasets:</strong> `ACCTDATA`, `CARDDATA`, `DALYTRAN`, `USRSEC` provide the authoritative data; newly added stories must ensure loaders run before online access.</li>
+                <li><strong>Scheduler:</strong> CA7/Control-M definitions ensure nightly jobs close files (`CLOSEFIL`), post transactions (`POSTTRAN`), and reopen files (`OPENFIL`).</li>
+                <li><strong>Admin menu:</strong> Transaction `CA00` gates access to `CU00–CU03`, so story gating should mention admin privileges.</li>
+            </ul>
+
+            <h3>🌐 Public Interfaces</h3>
+            <pre><code>CC00 (COSGN00C) - login screen
+CM00 (COMEN01C) - main menu
+CAVW/COTRN00 - account view/list
+CT02 (COTRN02C) - add transaction
+CB00 (COBIL00C) - bill payment
+CU00–CU03 - admin CRUD</code></pre>
+        </section>
+
+        <section class="criteria">
+            <h2>✅ Acceptance Criteria Examples</h2>
+            <ul>
+                <li>Accounts flagged as inactive by `ACCT-ACTIVE-STATUS` no longer surface on `CAVW` and display a warning message from `CSMSG01Y.cpy`.</li>
+                <li>`CT02` writes to `DALYTRAN-RECORD` and increments `DALYTRAN-ID` without dropping due to missing mandatory inputs.</li>
+                <li>Admin updates performed via `CU02` update `USER-SEC` VSAM file and show confirmation text at PF key response line.</li>
+            </ul>
+        </section>
+
+        <footer>
+            <p><a href="../../index.html">← Back to Index</a></p>
+            <p><em>Last updated: 2026-03-17</em></p>
+        </footer>
+    </div>
+</body>
+</html>
