@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Batch Scheduler - User Story Development Guide</title>
+    <style>
+        body { font-family: 'Segoe UI', system-ui, sans-serif; margin: 0; background:#fdf4ff; color:#1f1f1f; }
+        .container { max-width: 980px; margin: 0 auto; padding: 10px 24px 60px; }
+        .header { background: linear-gradient(135deg, #a855f7 0%, #ec4899 100%); color:#fff; padding:34px 24px 28px; border-radius:0 0 20px 20px; }
+        section { background:#fff; border-radius:16px; padding:20px 24px; margin:20px 0; box-shadow:0 20px 35px rgba(14, 165, 233, .35); }
+        ul { padding-left:20px; }
+        pre { background:#0f172a; color:#e0e7ff; padding:16px; border-radius:12px; overflow:auto; }
+        footer { text-align:right; font-size:.9em; color:#475569; }
+        a { color:#7c3aed; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>📦 Batch Scheduler</h1>
+            <p>Schedule definitions (CA7 + Control-M) that sequence nightly processing.</p>
+        </header>
+
+        <section>
+            <h2>📋 Overview</h2>
+            <p><strong>Purpose:</strong> Capture CA7 job book and Control-M XML definitions that orchestrate the nightly batch chain (`CLOSEFIL`, `POSTTRAN`, `WAITSTEP`, `OPENFIL`, etc.).</p>
+            <p><strong>Business Context:</strong> Without proper sequencing, VSAM datasets remain locked or stale; this module assures Product Owners that scheduling dependencies are codified.</p>
+        </section>
+
+        <section>
+            <h2>🎯 User Story Development Guide</h2>
+            <h3>📝 Templates</h3>
+            <ul>
+                <li>As a release engineer, I want CA7 job `CLOSEFIL` to complete before `POSTTRAN` begins so dataset locks clear.</li>
+                <li>As a scheduler admin, I want Control-M folder `DAILY-TransactionBackup` to rerun dependent jobs when `TRANEXTR` fails.</li>
+                <li>As an Ops analyst, I want weekly/monthly folders (e.g., `TransactionTypesDBRefresh`, `InterestCalculation`) to define `DAYS` and `MAXRERUN` values explicitly.</li>
+            </ul>
+
+            <h3>⚡ Acceleration Factors</h3>
+            <ul>
+                <li><strong>Reusable job statements:</strong> CA7 `CardDemo.ca7` lists each job along with triggers and conditions, so updates can follow existing patterns.</li>
+                <li><strong>Control-M XML:</strong> `CardDemo.controlm` describes folders, job-level `INCOND/OUTCOND`, and calendar rules for automation teams.</li>
+                <li><strong>Dependency tracking:</strong> Jobs already list `REQUIRES`, `COMP TRIGGERS`, `MAXRERUN`, and `TIMETO` entries, so new stories follow the same documentation approach.</li>
+            </ul>
+
+            <h3>📊 Complexity Guidelines</h3>
+            <ul>
+                <li><strong>Simple (1-2 pts):</strong> Add a new `INCOND` to `WAITSTEP` to wait on an additional job.</li>
+                <li><strong>Medium (3-5 pts):</strong> Create a Control-M smart folder that groups weekly refresh jobs and enforces `MAXRUNS`.</li>
+                <li><strong>Complex (5-8 pts):</strong> Implement an event-driven rerun policy that triggers jobs when dependencies fail and ensures resumed `WAITSTEP` resets correctly.</li>
+            </ul>
+        </section>
+
+        <section>
+            <h2>🔧 Technical Foundation</h2>
+            <h3>🏗️ Key Components</h3>
+            <ul>
+                <li><strong>CA7 job book:</strong> `app/scheduler/CardDemo.ca7` lists each job with `SYSTEM`, `DSNBR`, scheduling flags, and triggered job relationships.</li>
+                <li><strong>Control-M XML:</strong> `app/scheduler/CardDemo.controlm` includes folders `DAILY-TransactionBackup`, `WEEKLY-TransactionTypesDBRefresh`, `MONTHLY-InterestCalculation` plus Smart Folders.</li>
+                <li><strong>Job definitions:</strong> Jobs such as `TRANBKP`, `CLOSEFIL`, `WAITSTEP`, `OPENFIL`, `TRANEXTR`, `MNTTRDB2` appear consistently across both schedulers.</li>
+            </ul>
+
+            <h3>🔗 Dependencies</h3>
+            <ul>
+                <li><strong>JCL chain:</strong> Jobs must run in order (`CLOSEFIL` → `POSTTRAN` → `WAITSTEP` → `OPENFIL`) otherwise VSAM locks may remain.</li>
+                <li><strong>Optional modules:</strong> Authorization purge `CBPAUP0J` and `TRANEXTR`/`MNTTRDB2` require MQ/DB2/IMS resources; schedule changes should account for them.</li>
+                <li><strong>Calendars:</strong> CA7 and Control-M share day-of-week & time windows (`DAYS=ALL`, `TIMETO=23:00` etc.), so new jobs should align with existing windows.</li>
+            </ul>
+
+            <h3>🌐 Public Interfaces</h3>
+            <pre><code>CA7 job CLOSEFIL - closes VSAM files<br/>CA7 job POSTTRAN - core transaction processing<br/>CA7 job WAITSTEP - gating job<br/>CA7 job OPENFIL - reopens files<br/>Control-M folder DAILY-TransactionBackup - replicates CA7 flow with Smart Folders</code></pre>
+        </section>
+
+        <section>
+            <h2>✅ Acceptance Criteria Examples</h2>
+            <ul>
+                <li>`CLOSEFIL` writes `JOB MARKED AS MAINT ONLY` before releasing locks and triggers `POSTTRAN` via CA7 `COMP TRIGGERS`.</li>
+                <li>Control-M smart folder for `TransactionTypesDBRefresh` reruns `TRANEXTR` when the preceding `MNTTRDB2` fails.</li>
+                <li>`WAITSTEP` sets `OUTCOND` flags so `OPENFIL` only runs when the previous backup job completes.</li>
+            </ul>
+        </section>
+
+        <footer>
+            <p><a href="../../index.html">← Back to Index</a></p>
+            <p><em>Last updated: 2026-03-17</em></p>
+        </footer>
+    </div>
+</body>
+</html>

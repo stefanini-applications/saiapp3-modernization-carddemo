@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Authorization IMS DB2 MQ - User Story Development Guide</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; margin: 0; background:#0f172a; color:#f8fafc; }
+        .container { max-width: 980px; margin: 0 auto; padding: 10px 24px 60px; }
+        .header { background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%); color: #fff; padding: 32px 24px 28px; border-radius: 0 0 20px 20px; }
+        section { background: #111827; border-radius: 16px; padding: 20px 24px; margin: 20px 0; box-shadow: 0 10px 30px rgba(15, 23, 42, .65); }
+        h2 { margin-top: 0; color: #e0e7ff; }
+        ul { padding-left: 20px; }
+        pre { background: #020617; color: #a5b4fc; padding: 14px; border-radius: 8px; overflow-x: auto; }
+        footer { text-align: right; font-size: .9em; color: #94a3b8; }
+        a { color: #93c5fd; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>📦 Authorization IMS DB2 MQ</h1>
+            <p>Guidance for User Stories that add or extend the MQ + IMS + DB2 authorization flow.</p>
+        </header>
+
+        <section>
+            <h2>📋 Overview</h2>
+            <p><strong>Purpose:</strong> Simulate real-world credit card authorization processing via MQ-triggered CICS, IMS HIDAM storage, and DB2 fraud logging so engineers can teach modernization scenarios.</p>
+            <p><strong>Business Context:</strong> This module lets Product Owners describe fraud detection, MQ reliability, and fraud-marking story acceptance criteria using real MQ queues and database targets.</p>
+        </section>
+
+        <section>
+            <h2>🎯 User Story Development Guide</h2>
+            <h3>📝 Templates</h3>
+            <ul>
+                <li>As a fraud analyst, I want to mark an authorization as fraudulent in `CPVD` so the `AUTHFRDS` DB2 table captures a record with `AUTH_FRAUD = 'Y'.</li>
+                <li>As a partner system, I want MQ queue `AWS.M2.CARDDEMO.PAUTH.REQUEST` to deliver a response within 500 ms so authorization feels immediate.</li>
+                <li>As a batch operator, I want `CBPAUP0J` to purge expired authorizations nightly so IMS HIDAM stays compact.</li>
+            </ul>
+
+            <h3>⚡ Acceleration Factors</h3>
+            <ul>
+                <li><strong>Copybooks:</strong> `CCPAURQY.cpy`/`CCPAURLY.cpy` describe MQ payloads, letting new messages reuse the existing serialization format.</li>
+                <li><strong>IMS data model:</strong> PSBs/DBDs (`app/app-authorization-ims-db2-mq/ims`) already define HIDAM structures with root/child segments so stories can reference `PAUTSUM0` summaries.</li>
+                <li><strong>MQ config:</strong> `AWS.M2.CARDDEMO.PAUTH.*` queue names are fixed; stories assume those physical resources exist.</li>
+            </ul>
+
+            <h3>📊 Complexity Guidelines</h3>
+            <ul>
+                <li><strong>Simple (1-2 pts):</strong> Update PF help text or message areas on `CPVS` summary display.</li>
+                <li><strong>Medium (3-5 pts):</strong> Implement a new MQ attribute check in `COPAUA0C` before persisting to IMS.</li>
+                <li><strong>Complex (5-8 pts):</strong> Add a DB2 analytics join between `AUTHFRDS` and `CARDDEMO.TRANSACTION_TYPE` and surface it on a new screen.</li>
+            </ul>
+        </section>
+
+        <section>
+            <h2>🔧 Technical Foundation</h2>
+            <h3>🗂️ Key Components</h3>
+            <ul>
+                <li><strong>CICS programs:</strong> `COPAUA0C` for MQ triggers, `COPAUS0C`/`COPAUS1C` for listing/details, `COPAUS2C` for DB2 updates.</li>
+                <li><strong>MQ flows:</strong> Messages arrive on `PAUTH.REQUEST`, correlate with `PAUTH.REPLY`, and use copybook-based layouts to keep payload stable.</li>
+                <li><strong>DB2 schema:</strong> `AUTHFRDS` table with composite PK (`CARD_NUM`, `AUTH_TS`) retains fraud history.</li>
+            </ul>
+
+            <h3>🔗 Dependencies</h3>
+            <ul>
+                <li><strong>IMS HIDAM:</strong> Databases `DBPAUTP0`, `DBPAUTX0`, and segment `PAUTSUM0` must exist before `CPVS`/`CPVD` can read data.</li>
+                <li><strong>DB2 objects:</strong> Table `AUTHFRDS` and index `XAUTHFRD` defined in `ddl`; DB2 plan `DB201PLN` must be defined.</li>
+                <li><strong>MQ setup:</strong> CICS program definitions (MQCONN/MQQUEUE) must reference physical queues for request/response.</li>
+            </ul>
+
+            <h3>🌐 Public Interfaces</h3>
+            <pre><code>POST /mq/AWS.M2.CARDDEMO.PAUTH.REQUEST - input message defined in `CCPAURQY.cpy`
+GET /cics/CPVS - pending auth summary
+POST /cics/CPVD - detail with fraud flag updates
+RUN JOB CBPAUP0J - purge expired auths</code></pre>
+        </section>
+
+        <section>
+            <h2>✅ Acceptance Criteria Examples</h2>
+            <ul>
+                <li>MQ request rejections set field `AUTH-RESP-CODE` before replying and log correlation IDs for traceability.</li>
+                <li>Picking PF5 on `CPVD` sets `AUTH_FRAUD = 'Y'` in DB2 and updates IMS child segments via `COPAUS2C`.</li>
+                <li>`CBPAUP0J` removes records older than 30 days from IMS and writes audit rows to `AUTHFRDS`.</li>
+            </ul>
+        </section>
+
+        <footer>
+            <p><a href="../../index.html">← Back to Index</a></p>
+            <p><em>Last updated: 2026-03-17</em></p>
+        </footer>
+    </div>
+</body>
+</html>
