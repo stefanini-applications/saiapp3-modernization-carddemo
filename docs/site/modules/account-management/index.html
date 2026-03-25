@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Account Management Module - User Story Development Guide</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6; color: #333; background: #f5f5f5;
+        }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        .header { 
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white; padding: 40px; border-radius: 10px;
+            margin-bottom: 30px; box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .header h1 { font-size: 2.5em; margin-bottom: 10px; }
+        .section {
+            background: white; padding: 30px; margin-bottom: 20px;
+            border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .section h2 {
+            color: #11998e; font-size: 1.8em; margin-bottom: 20px;
+            padding-bottom: 10px; border-bottom: 3px solid #11998e;
+        }
+        .section h3 { color: #38ef7d; font-size: 1.4em; margin: 25px 0 15px; }
+        ul { margin-left: 20px; margin-bottom: 15px; }
+        li { margin-bottom: 10px; }
+        code {
+            background: #f4f4f4; padding: 2px 6px; border-radius: 3px;
+            font-family: 'Courier New', monospace; font-size: 0.9em;
+        }
+        .badge {
+            display: inline-block; padding: 5px 10px; border-radius: 20px;
+            font-size: 0.85em; font-weight: bold; margin-right: 10px;
+        }
+        .badge-simple { background: #d4edda; color: #155724; }
+        .badge-medium { background: #fff3cd; color: #856404; }
+        .badge-complex { background: #f8d7da; color: #721c24; }
+        footer { text-align: center; padding: 20px; color: #666; }
+        footer a { color: #11998e; text-decoration: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>📦 Account Management Module</h1>
+            <p>Guide for Developing User Stories</p>
+        </header>
+
+        <section class="section">
+            <h2>📋 Overview</h2>
+            <p><strong>Purpose:</strong> View and update customer account information including balances, limits, and status</p>
+            <p><strong>Business Context:</strong> Core module for managing credit card account data. Provides read and write operations for account records stored in VSAM, including balance tracking, credit limit management, and account lifecycle operations.</p>
+        </section>
+
+        <section class="section">
+            <h2>🎯 User Story Development Guide</h2>
+            
+            <h3>📝 Module-Specific US Templates</h3>
+            <ul>
+                <li><strong>Account Inquiry:</strong> As a cardholder, I want to view my account balance so that I can track my spending</li>
+                <li><strong>Account Update:</strong> As a cardholder, I want to update my account information so that my records are current</li>
+                <li><strong>Credit Management:</strong> As a credit analyst, I want to review account limits so that I can assess credit risk</li>
+                <li><strong>Balance Tracking:</strong> As a cardholder, I want to see my current cycle activity so that I understand monthly usage</li>
+                <li><strong>Account Status:</strong> As an operations team, I want to activate/deactivate accounts so that I can manage account lifecycle</li>
+            </ul>
+
+            <h3>⚡ Development Acceleration Factors</h3>
+            <ul>
+                <li><strong>COACTVWC Program:</strong> Reusable account view handler with formatted display logic</li>
+                <li><strong>COACTUPC Program:</strong> Account update handler with business rule validation (balance checks, limit validation)</li>
+                <li><strong>COACTVW/COACTUP BMS Maps:</strong> Standard account screen layouts</li>
+                <li><strong>CVACT01Y Copybook:</strong> Account record structure (300 bytes) with all account fields</li>
+                <li><strong>CARDDAT File:</strong> Existing VSAM KSDS for account storage (key: ACCT-ID)</li>
+                <li><strong>XREFFILE:</strong> Cross-reference file linking customers, accounts, and cards</li>
+                <li><strong>Batch Support:</strong> CBACT04C program for interest calculations</li>
+            </ul>
+
+            <h3>📊 Complexity Guidelines</h3>
+            <ul>
+                <li><span class="badge badge-simple">Simple (1-2 pts)</span>
+                    <ul>
+                        <li>View account balance (CAVW)</li>
+                        <li>Display account open date and expiration</li>
+                        <li>Show credit limit and available credit</li>
+                        <li>Navigate between account screens</li>
+                    </ul>
+                </li>
+                <li><span class="badge badge-medium">Medium (3-5 pts)</span>
+                    <ul>
+                        <li>Update account information with validation (CAUP)</li>
+                        <li>Calculate available credit (credit limit - current balance)</li>
+                        <li>Validate balance does not exceed credit limit</li>
+                        <li>Handle account status changes (activate/deactivate)</li>
+                        <li>Cross-reference validation (account linked to valid customer)</li>
+                    </ul>
+                </li>
+                <li><span class="badge badge-complex">Complex (5-8 pts)</span>
+                    <ul>
+                        <li>Interest calculation in batch (CBACT04C)</li>
+                        <li>Account cycle processing (credit/debit totals)</li>
+                        <li>Credit limit increase workflow with approval</li>
+                        <li>Account aging and delinquency tracking</li>
+                        <li>Multi-account consolidation</li>
+                    </ul>
+                </li>
+            </ul>
+
+            <h3>✅ Key Acceptance Criteria Patterns</h3>
+            <ul>
+                <li>✓ Must display account balance with proper decimal formatting ($X,XXX.XX)</li>
+                <li>✓ Must validate credit limit > cash credit limit</li>
+                <li>✓ Must calculate available credit: credit limit - current balance</li>
+                <li>✓ Must prevent balance from exceeding credit limit on updates</li>
+                <li>✓ Must validate account ID exists before update</li>
+                <li>✓ Must handle VSAM errors gracefully (NOTFND, IOERR)</li>
+                <li>✓ Must update current cycle credit/debit totals atomically</li>
+            </ul>
+        </section>
+
+        <section class="section">
+            <h2>🔧 Technical Foundation</h2>
+            
+            <h3>🏗️ Key Components</h3>
+            <ul>
+                <li><code>COACTVWC</code> - Account view program (transaction CAVW)</li>
+                <li><code>COACTUPC</code> - Account update program (transaction CAUP)</li>
+                <li><code>CBACT04C</code> - Interest calculation batch program</li>
+                <li><code>CARDDAT</code> - Account data VSAM KSDS file</li>
+                <li><code>CVACT01Y</code> - Account record copybook (300 bytes)</li>
+                <li><code>XREFFILE</code> - Customer-Account-Card cross-reference file</li>
+            </ul>
+
+            <h3>🔗 Dependencies</h3>
+            <ul>
+                <li><strong>Authentication Module:</strong> Requires user authentication (COMMAREA with user context)</li>
+                <li><strong>Card Management Module:</strong> Accounts linked to cards via XREFFILE</li>
+                <li><strong>Transaction Management:</strong> Transactions update account balances and cycle totals</li>
+                <li><strong>Bill Payment:</strong> Payments reduce account balances</li>
+            </ul>
+
+            <h3>🌐 Public APIs</h3>
+            <ul>
+                <li><code>CAVW</code> - View account details (read-only)</li>
+                <li><code>CAUP</code> - Update account information</li>
+                <li><code>VSAM READ CARDDAT</code> - Retrieve account record by ACCT-ID</li>
+                <li><code>VSAM UPDATE CARDDAT</code> - Modify account record</li>
+                <li><code>Batch INTCALC</code> - Calculate interest on accounts</li>
+            </ul>
+
+            <h3>📦 Data Model</h3>
+            <pre><code>CVACT01Y - ACCOUNT-RECORD (300 bytes)
+- ACCT-ID: 9(11) - Account identifier (key)
+- ACCT-ACTIVE-STATUS: X(01) - Active/inactive
+- ACCT-CURR-BAL: S9(10)V99 - Current balance
+- ACCT-CREDIT-LIMIT: S9(10)V99 - Credit limit
+- ACCT-CASH-CREDIT-LIMIT: S9(10)V99 - Cash limit
+- ACCT-OPEN-DATE: X(10) - Open date (YYYY-MM-DD)
+- ACCT-EXPIRAION-DATE: X(10) - Expiration (YYYY-MM-DD)
+- ACCT-REISSUE-DATE: X(10) - Reissue date
+- ACCT-CURR-CYC-CREDIT: S9(10)V99 - Cycle credits
+- ACCT-CURR-CYC-DEBIT: S9(10)V99 - Cycle debits
+- ACCT-ADDR-ZIP: X(10) - ZIP code
+- ACCT-GROUP-ID: X(10) - Group identifier
+</code></pre>
+        </section>
+
+        <section class="section">
+            <h2>📋 Business Rules</h2>
+            <ul>
+                <li><strong>ACCTMGMT-001:</strong> Account balance must not exceed credit limit</li>
+                <li><strong>ACCTMGMT-002:</strong> Cash credit limit cannot exceed overall credit limit</li>
+                <li><strong>ACCTMGMT-003:</strong> Account status determines transaction authorization</li>
+                <li><strong>ACCTMGMT-004:</strong> Account access via customer-account-card cross-reference</li>
+                <li><strong>ACCTMGMT-005:</strong> Cycle credits and debits calculated monthly</li>
+                <li><strong>ACCTMGMT-006:</strong> Interest calculations run via batch job (INTCALC)</li>
+                <li><strong>ACCTMGMT-007:</strong> Account open date must be in past</li>
+                <li><strong>ACCTMGMT-008:</strong> Account expiration date must be future</li>
+            </ul>
+        </section>
+
+        <footer>
+            <p><a href="../../index.html">← Back to Module Index</a></p>
+            <p><em>Last updated: March 25, 2026</em></p>
+        </footer>
+    </div>
+</body>
+</html>
