@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Authentication Module - User Story Development Guide</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #f5f5f5;
+        }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        .header { 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .header h1 { font-size: 2.5em; margin-bottom: 10px; }
+        .header p { font-size: 1.2em; opacity: 0.9; }
+        .section {
+            background: white;
+            padding: 30px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .section h2 {
+            color: #667eea;
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+        }
+        .section h3 {
+            color: #764ba2;
+            font-size: 1.4em;
+            margin-top: 25px;
+            margin-bottom: 15px;
+        }
+        ul { margin-left: 20px; margin-bottom: 15px; }
+        li { margin-bottom: 10px; }
+        code {
+            background: #f4f4f4;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+        pre {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 5px;
+            overflow-x: auto;
+            margin: 15px 0;
+        }
+        pre code {
+            background: none;
+            color: inherit;
+            padding: 0;
+        }
+        .highlight {
+            background: #fff3cd;
+            padding: 15px;
+            border-left: 4px solid #ffc107;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+        .badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+        .badge-simple { background: #d4edda; color: #155724; }
+        .badge-medium { background: #fff3cd; color: #856404; }
+        .badge-complex { background: #f8d7da; color: #721c24; }
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+        footer a {
+            color: #667eea;
+            text-decoration: none;
+        }
+        footer a:hover {
+            text-decoration: underline;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background: #667eea;
+            color: white;
+            font-weight: 600;
+        }
+        tr:hover {
+            background: #f5f5f5;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>📦 Authentication Module</h1>
+            <p>Guide for Developing User Stories</p>
+        </header>
+
+        <section class="section overview">
+            <h2>📋 Overview</h2>
+            <p><strong>Purpose:</strong> User authentication and session management for CardDemo application</p>
+            <p><strong>Business Context:</strong> Provides secure entry point to CardDemo system, validates user credentials against RACF/USRSEC file, and establishes user session context for subsequent transactions. Supports two user types: Admin (elevated privileges) and Regular User (standard cardholder functions).</p>
+        </section>
+
+        <section class="section us-guide">
+            <h2>🎯 User Story Development Guide</h2>
+            
+            <h3>📝 Module-Specific US Templates</h3>
+            <ul>
+                <li><strong>User Authentication:</strong> As a [user/admin], I want to sign in with my credentials so that I can securely access my account information</li>
+                <li><strong>Session Management:</strong> As a user, I want my session to persist across transactions so that I don't need to re-authenticate for each action</li>
+                <li><strong>Role-Based Access:</strong> As an admin, I want to authenticate with elevated privileges so that I can access administrative functions</li>
+                <li><strong>Security Validation:</strong> As a security officer, I want failed login attempts tracked so that unauthorized access attempts can be detected</li>
+                <li><strong>User Experience:</strong> As a user, I want clear error messages when authentication fails so that I can correct my credentials</li>
+            </ul>
+
+            <h3>⚡ Development Acceleration Factors</h3>
+            <ul>
+                <li><strong>COSGN00C Program:</strong> Reusable signon screen handler with credential validation, error handling, and COMMAREA initialization</li>
+                <li><strong>COSGN00 BMS Map:</strong> Standard signon screen layout with user ID and password fields</li>
+                <li><strong>USRSEC File:</strong> Existing VSAM KSDS for user credential storage (key: USER-ID)</li>
+                <li><strong>COCOM01Y Copybook:</strong> Standard COMMAREA structure for passing user context between programs</li>
+                <li><strong>CSUSR01Y Copybook:</strong> User security record layout (USER-ID, USER-PWD, USER-TYPE, names)</li>
+                <li><strong>DFHAID Copybook:</strong> Standard CICS attention identifier values (DFHENTER, DFHPF3)</li>
+                <li><strong>Error Message Patterns:</strong> Reusable error message copybook (CSMSG01Y) with standard messages</li>
+            </ul>
+
+            <h3>📊 Complexity Guidelines</h3>
+            <ul>
+                <li><span class="badge badge-simple">Simple (1-2 pts)</span>
+                    <ul>
+                        <li>Display signon screen</li>
+                        <li>Handle PF3 key (exit with thank you message)</li>
+                        <li>Display error messages for invalid credentials</li>
+                        <li>Validate non-empty user ID and password</li>
+                    </ul>
+                </li>
+                <li><span class="badge badge-medium">Medium (3-5 pts)</span>
+                    <ul>
+                        <li>Implement credential validation against USRSEC file</li>
+                        <li>Initialize COMMAREA with user context</li>
+                        <li>Route users to appropriate menu based on user type</li>
+                        <li>Handle VSAM file errors (not found, I/O errors)</li>
+                        <li>Implement password masking on screen</li>
+                    </ul>
+                </li>
+                <li><span class="badge badge-complex">Complex (5-8 pts)</span>
+                    <ul>
+                        <li>Implement failed login attempt tracking</li>
+                        <li>Add account lockout after N failed attempts</li>
+                        <li>Integrate with external authentication (LDAP, OAuth)</li>
+                        <li>Implement password expiration and change requirements</li>
+                        <li>Add multi-factor authentication (MFA)</li>
+                    </ul>
+                </li>
+            </ul>
+
+            <h3>✅ Acceptance Criteria Examples</h3>
+            <div class="highlight">
+                <strong>Story:</strong> As a regular user, I want to sign in with my credentials so that I can access my account information
+                <ul>
+                    <li>✓ Given valid credentials (USER0001/PASSWORD), when I enter and press Enter, then I am redirected to main menu (CM00)</li>
+                    <li>✓ Given invalid user ID, when I enter and press Enter, then error message "Invalid User ID or Password" displays</li>
+                    <li>✓ Given empty user ID or password, when I press Enter, then error message "User ID and Password are required" displays</li>
+                    <li>✓ Given I am on signon screen, when I press PF3, then "Thank you for using CardDemo" message displays</li>
+                    <li>✓ Given valid credentials, when authentication succeeds, then COMMAREA populated with USER-ID and USER-TYPE</li>
+                    <li>✓ Given valid credentials, when authentication succeeds, then session context available for all subsequent transactions</li>
+                </ul>
+            </div>
+
+            <div class="highlight">
+                <strong>Story:</strong> As an admin, I want to authenticate with elevated privileges so that I can access administrative functions
+                <ul>
+                    <li>✓ Given valid admin credentials (ADMIN001/PASSWORD), when I enter and press Enter, then I am redirected to admin menu (CA00)</li>
+                    <li>✓ Given admin credentials, when authentication succeeds, then COMMAREA USER-TYPE set to 'A'</li>
+                    <li>✓ Given admin credentials, when authentication succeeds, then admin menu options (user management, transaction type management) are accessible</li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="section technical">
+            <h2>🔧 Technical Foundation</h2>
+            
+            <h3>🏗️ Key Components</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Component</th>
+                        <th>Type</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>COSGN00C</code></td>
+                        <td>COBOL Program</td>
+                        <td>Signon screen handler - processes user authentication, validates credentials, initializes COMMAREA</td>
+                    </tr>
+                    <tr>
+                        <td><code>COSGN00</code></td>
+                        <td>BMS Map</td>
+                        <td>Signon screen definition with user ID and password fields</td>
+                    </tr>
+                    <tr>
+                        <td><code>COMEN01C</code></td>
+                        <td>COBOL Program</td>
+                        <td>Main menu handler - entry point for regular users after authentication</td>
+                    </tr>
+                    <tr>
+                        <td><code>COADM01C</code></td>
+                        <td>COBOL Program</td>
+                        <td>Admin menu handler - entry point for admin users after authentication</td>
+                    </tr>
+                    <tr>
+                        <td><code>USRSEC</code></td>
+                        <td>VSAM KSDS</td>
+                        <td>User security file - stores user credentials and profile information</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>🔗 Dependencies</h3>
+            <ul>
+                <li><strong>User Management Module:</strong> Depends on USRSEC file maintained by user management functions</li>
+                <li><strong>All Modules:</strong> All application modules depend on authentication for user context</li>
+                <li><strong>CICS Resources:</strong> Transaction CC00, program COSGN00C, mapset COSGN00 must be defined</li>
+                <li><strong>VSAM File:</strong> USRSEC file must be allocated, loaded, and opened in CICS</li>
+            </ul>
+
+            <h3>🌐 Public Interfaces</h3>
+            <pre><code>Transaction: CC00
+Program: COSGN00C
+Function: User authentication and session initialization
+
+Input:
+  - EIBCALEN = 0 (initial entry) or > 0 (re-entry)
+  - Screen fields: USERID (8 chars), USERPSWD (8 chars)
+  - AID key: ENTER, PF3
+
+Processing:
+  1. Validate non-empty user ID and password
+  2. Read USRSEC file with USER-ID as key
+  3. Compare entered password with file password
+  4. Initialize COMMAREA with user context
+  5. Transfer control to appropriate menu
+
+Output:
+  - Success: Transfer to CM00 (user) or CA00 (admin)
+  - Failure: Redisplay signon screen with error message
+  - COMMAREA populated:
+      CDEMO-USER-ID: authenticated user ID
+      CDEMO-USER-TYPE: 'U' (user) or 'A' (admin)
+      CDEMO-FROM-TRANID: 'CC00'
+      CDEMO-TO-TRANID: 'CM00' or 'CA00'
+
+VSAM Operations:
+  - READ USRSEC FILE with KEY(USER-ID)
+    Response: NORMAL, NOTFND, IOERR
+
+Error Handling:
+  - Invalid credentials: "Invalid User ID or Password"
+  - Empty fields: "User ID and Password are required"
+  - File not found: "User not found in system"
+  - I/O error: "System error - please contact support"
+</code></pre>
+
+            <h3>📦 Data Structures</h3>
+            <pre><code>CSUSR01Y - User Security Record
+01  SEC-USER-DATA.
+    05  SEC-USR-ID                PIC X(08).
+    05  SEC-USR-FNAME             PIC X(25).
+    05  SEC-USR-LNAME             PIC X(25).
+    05  SEC-USR-PWD               PIC X(08).
+    05  SEC-USR-TYPE              PIC X(01).
+        88  SEC-USR-TYPE-ADMIN    VALUE 'A'.
+        88  SEC-USR-TYPE-USER     VALUE 'U'.
+    05  SEC-USR-FILLER            PIC X(23).
+
+COCOM01Y - Communication Area (partial)
+01  CARDDEMO-COMMAREA.
+    05  CDEMO-GENERAL-INFO.
+        10  CDEMO-FROM-TRANID     PIC X(04).
+        10  CDEMO-FROM-PROGRAM    PIC X(08).
+        10  CDEMO-TO-TRANID       PIC X(04).
+        10  CDEMO-TO-PROGRAM      PIC X(08).
+        10  CDEMO-USER-ID         PIC X(08).
+        10  CDEMO-USER-TYPE       PIC X(01).
+            88  CDEMO-USRTYP-ADMIN VALUE 'A'.
+            88  CDEMO-USRTYP-USER  VALUE 'U'.
+        10  CDEMO-PGM-CONTEXT     PIC 9(01).
+            88  CDEMO-PGM-ENTER    VALUE 0.
+            88  CDEMO-PGM-REENTER  VALUE 1.
+</code></pre>
+        </section>
+
+        <section class="section business-rules">
+            <h2>📋 Business Rules</h2>
+            <ul>
+                <li><strong>AUTH-001:</strong> All users must authenticate via CC00 transaction before accessing any functions</li>
+                <li><strong>AUTH-002:</strong> User credentials validated against USRSEC VSAM file</li>
+                <li><strong>AUTH-003:</strong> Two user types supported: Admin (A) and Regular User (U)</li>
+                <li><strong>AUTH-004:</strong> User type determines accessible menu options and transactions</li>
+                <li><strong>AUTH-005:</strong> Failed authentication displays error message and returns to signon screen</li>
+                <li><strong>AUTH-006:</strong> Session information stored in COMMAREA for inter-program communication</li>
+                <li><strong>AUTH-007:</strong> PF3 key returns "Thank you for using CardDemo" message</li>
+                <li><strong>AUTH-008:</strong> User ID maximum 8 characters, password maximum 8 characters</li>
+                <li><strong>AUTH-009:</strong> Both user ID and password are required (non-empty, non-spaces)</li>
+                <li><strong>AUTH-010:</strong> Password displayed as protected field (not echoed to screen)</li>
+            </ul>
+        </section>
+
+        <section class="section patterns">
+            <h2>🎨 Implementation Patterns</h2>
+            
+            <h3>CICS Transaction Flow Pattern</h3>
+            <pre><code>PROCEDURE DIVISION.
+MAIN-PARA.
+    IF EIBCALEN = 0
+        MOVE LOW-VALUES TO COSGN0AO
+        MOVE -1 TO USERIDL OF COSGN0AI
+        PERFORM SEND-SIGNON-SCREEN
+    ELSE
+        EVALUATE EIBAID
+            WHEN DFHENTER
+                PERFORM PROCESS-ENTER-KEY
+            WHEN DFHPF3
+                MOVE CCDA-MSG-THANK-YOU TO WS-MESSAGE
+                PERFORM SEND-PLAIN-TEXT
+            WHEN OTHER
+                MOVE 'Y' TO WS-ERR-FLG
+                MOVE CCDA-MSG-INVALID-KEY TO WS-MESSAGE
+                PERFORM SEND-SIGNON-SCREEN
+        END-EVALUATE
+    END-IF.
+    
+    EXEC CICS RETURN
+              TRANSID (WS-TRANID)
+              COMMAREA (CARDDEMO-COMMAREA)
+              LENGTH (LEN-OF-COMMAREA)
+    END-EXEC.
+</code></pre>
+
+            <h3>Credential Validation Pattern</h3>
+            <pre><code>PROCESS-ENTER-KEY.
+    PERFORM RECEIVE-SIGNON-SCREEN
+    
+    IF USERIDL OF COSGN0AI = 0 OR
+       USERPSWDL OF COSGN0AI = 0
+        MOVE 'Y' TO WS-ERR-FLG
+        MOVE 'User ID and Password are required' TO WS-MESSAGE
+        PERFORM SEND-SIGNON-SCREEN
+        GO TO MAIN-PARA-EXIT
+    END-IF
+    
+    MOVE USERIDI OF COSGN0AI TO WS-USER-ID
+    MOVE USERPSWD OF COSGN0AI TO WS-USER-PWD
+    
+    EXEC CICS READ
+              FILE (WS-USRSEC-FILE)
+              INTO (SEC-USER-DATA)
+              RIDFLD (WS-USER-ID)
+              RESP (WS-RESP-CD)
+              RESP2 (WS-REAS-CD)
+    END-EXEC
+    
+    EVALUATE WS-RESP-CD
+        WHEN DFHRESP(NORMAL)
+            IF WS-USER-PWD = SEC-USR-PWD
+                PERFORM INITIALIZE-COMMAREA
+                PERFORM TRANSFER-TO-MENU
+            ELSE
+                MOVE 'Y' TO WS-ERR-FLG
+                MOVE 'Invalid User ID or Password' TO WS-MESSAGE
+                PERFORM SEND-SIGNON-SCREEN
+            END-IF
+        WHEN DFHRESP(NOTFND)
+            MOVE 'Y' TO WS-ERR-FLG
+            MOVE 'Invalid User ID or Password' TO WS-MESSAGE
+            PERFORM SEND-SIGNON-SCREEN
+        WHEN OTHER
+            MOVE 'Y' TO WS-ERR-FLG
+            MOVE 'System error - please contact support' TO WS-MESSAGE
+            PERFORM SEND-SIGNON-SCREEN
+    END-EVALUATE.
+</code></pre>
+
+            <h3>Session Initialization Pattern</h3>
+            <pre><code>INITIALIZE-COMMAREA.
+    MOVE WS-USER-ID TO CDEMO-USER-ID
+    MOVE SEC-USR-TYPE TO CDEMO-USER-TYPE
+    MOVE WS-TRANID TO CDEMO-FROM-TRANID
+    MOVE WS-PGMNAME TO CDEMO-FROM-PROGRAM
+    SET CDEMO-PGM-REENTER TO TRUE
+    
+    IF SEC-USR-TYPE-ADMIN
+        MOVE 'CA00' TO CDEMO-TO-TRANID
+        MOVE 'COADM01C' TO CDEMO-TO-PROGRAM
+    ELSE
+        MOVE 'CM00' TO CDEMO-TO-TRANID
+        MOVE 'COMEN01C' TO CDEMO-TO-PROGRAM
+    END-IF.
+
+TRANSFER-TO-MENU.
+    EXEC CICS XCTL
+              PROGRAM (CDEMO-TO-PROGRAM)
+              COMMAREA (CARDDEMO-COMMAREA)
+              LENGTH (LEN-OF-COMMAREA)
+    END-EXEC.
+</code></pre>
+        </section>
+
+        <footer>
+            <p><a href="../../index.html">← Back to Module Index</a></p>
+            <p><em>Last updated: March 25, 2026</em></p>
+        </footer>
+    </div>
+</body>
+</html>

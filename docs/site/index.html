@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CardDemo - User Story Documentation Framework</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+        .container { 
+            max-width: 1400px; 
+            margin: 0 auto; 
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        .hero { 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 60px 40px;
+            text-align: center;
+        }
+        .hero h1 { 
+            font-size: 3em; 
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        .hero p { 
+            font-size: 1.3em; 
+            opacity: 0.95;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .content { 
+            padding: 50px;
+        }
+        .section {
+            margin-bottom: 50px;
+        }
+        .section h2 {
+            color: #667eea;
+            font-size: 2em;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #667eea;
+        }
+        .section p {
+            font-size: 1.1em;
+            margin-bottom: 20px;
+            line-height: 1.8;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+        .card {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 25px;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.25);
+            border-color: #667eea;
+        }
+        .card h3 {
+            color: #764ba2;
+            font-size: 1.4em;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+        }
+        .card h3 .icon {
+            margin-right: 10px;
+            font-size: 1.3em;
+        }
+        .card p {
+            color: #666;
+            font-size: 0.95em;
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+        .card a {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+        .card a:hover {
+            background: #764ba2;
+        }
+        .optional {
+            border-left: 4px solid #ffc107;
+            padding-left: 15px;
+            background: #fff8e1;
+        }
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            margin: 40px 0;
+            padding: 30px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 8px;
+        }
+        .stat-item {
+            text-align: center;
+            padding: 15px;
+        }
+        .stat-item .number {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #667eea;
+            display: block;
+        }
+        .stat-item .label {
+            font-size: 1em;
+            color: #666;
+            margin-top: 5px;
+        }
+        .resources {
+            background: #e3f2fd;
+            padding: 30px;
+            border-radius: 8px;
+            margin-top: 30px;
+        }
+        .resources h3 {
+            color: #1976d2;
+            font-size: 1.5em;
+            margin-bottom: 15px;
+        }
+        .resources ul {
+            list-style: none;
+        }
+        .resources li {
+            padding: 10px 0;
+            border-bottom: 1px solid #bbdefb;
+        }
+        .resources li:last-child {
+            border-bottom: none;
+        }
+        .resources a {
+            color: #1976d2;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.05em;
+        }
+        .resources a:hover {
+            color: #0d47a1;
+            text-decoration: underline;
+        }
+        footer {
+            background: #2d2d2d;
+            color: #ccc;
+            text-align: center;
+            padding: 30px;
+        }
+        footer p {
+            margin: 5px 0;
+        }
+        footer a {
+            color: #667eea;
+            text-decoration: none;
+        }
+        footer a:hover {
+            color: #764ba2;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="hero">
+            <h1>📚 CardDemo Documentation</h1>
+            <p>User Story-Oriented Documentation Framework for Mainframe Application Modernization</p>
+        </div>
+
+        <div class="content">
+            <section class="section">
+                <h2>🎯 Overview</h2>
+                <p>
+                    This documentation framework enables <strong>engineers and Product Owners</strong> to write 
+                    <strong>well-structured User Stories</strong> for the CardDemo mainframe application. It provides 
+                    comprehensive technical documentation based on the actual codebase, including architecture, business 
+                    rules, APIs, data models, and US-specific patterns.
+                </p>
+
+                <div class="stats">
+                    <div class="stat-item">
+                        <span class="number">12</span>
+                        <span class="label">Modules</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="number">29</span>
+                        <span class="label">COBOL Programs</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="number">17</span>
+                        <span class="label">BMS Maps</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="number">33</span>
+                        <span class="label">Batch Jobs</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="number">3</span>
+                        <span class="label">Optional Modules</span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="section">
+                <h2>📋 Core Modules</h2>
+                <div class="grid">
+                    <div class="card">
+                        <h3><span class="icon">🔐</span> Authentication</h3>
+                        <p>User authentication and session management. Validates credentials, establishes user context, and routes to appropriate menus.</p>
+                        <a href="./modules/authentication/index.html">View Module Guide →</a>
+                    </div>
+
+                    <div class="card">
+                        <h3><span class="icon">👥</span> User Management</h3>
+                        <p>Administrative functions for managing user accounts and permissions. Add, update, delete, and list users.</p>
+                        <a href="./modules/user-management/index.html">View Module Guide →</a>
+                    </div>
+
+                    <div class="card">
+                        <h3><span class="icon">💳</span> Account Management</h3>
+                        <p>View and update customer account information including balances, limits, and status. Core VSAM operations.</p>
+                        <a href="./modules/account-management/index.html">View Module Guide →</a>
+                    </div>
+
+                    <div class="card">
+                        <h3><span class="icon">💎</span> Card Management</h3>
+                        <p>Manage credit card information including card details, status, and expiration. Multi-card support per account.</p>
+                        <a href="./modules/card-management/index.html">View Module Guide →</a>
+                    </div>
+
+                    <div class="card">
+                        <h3><span class="icon">💸</span> Transaction Management</h3>
+                        <p>Process, view, and manage credit card transactions. Online transaction entry and batch processing support.</p>
+                        <a href="./modules/transaction-management/index.html">View Module Guide →</a>
+                    </div>
+
+                    <div class="card">
+                        <h3><span class="icon">💵</span> Bill Payment</h3>
+                        <p>Process bill payments against customer accounts. Balance validation and credit limit checks.</p>
+                        <a href="./modules/bill-payment/index.html">View Module Guide →</a>
+                    </div>
+
+                    <div class="card">
+                        <h3><span class="icon">📊</span> Reporting</h3>
+                        <p>Generate transaction reports and statements. Batch report generation for customer statements and analysis.</p>
+                        <a href="./modules/reporting/index.html">View Module Guide →</a>
+                    </div>
+
+                    <div class="card">
+                        <h3><span class="icon">⚙️</span> Batch Processing</h3>
+                        <p>Execute scheduled and on-demand batch operations. Data loading, transaction posting, interest calculation.</p>
+                        <a href="./modules/batch-processing/index.html">View Module Guide →</a>
+                    </div>
+
+                    <div class="card">
+                        <h3><span class="icon">🔧</span> Data Utilities</h3>
+                        <p>System-level utilities for data conversion and processing support. Date utilities, VSAM operations, sort.</p>
+                        <a href="./modules/data-utilities/index.html">View Module Guide →</a>
+                    </div>
+                </div>
+            </section>
+
+            <section class="section">
+                <h2>🔌 Optional Modules</h2>
+                <p>These modules extend CardDemo with additional technologies and integration patterns:</p>
+                
+                <div class="grid">
+                    <div class="card optional">
+                        <h3><span class="icon">✅</span> Authorization Processing</h3>
+                        <p>Process real-time credit card authorization requests via MQ with IMS and DB2 integration. Fraud detection and tracking.</p>
+                        <p><strong>Requires:</strong> IBM MQ, IMS DB, DB2</p>
+                        <a href="./modules/authorization-processing/index.html">View Module Guide →</a>
+                    </div>
+
+                    <div class="card optional">
+                        <h3><span class="icon">📑</span> Transaction Type Management</h3>
+                        <p>Maintain transaction type reference data in DB2 tables. Demonstrates DB2 integration patterns with cursors.</p>
+                        <p><strong>Requires:</strong> DB2</p>
+                        <a href="./modules/transaction-type-management/index.html">View Module Guide →</a>
+                    </div>
+
+                    <div class="card optional">
+                        <h3><span class="icon">📡</span> MQ Integration</h3>
+                        <p>Enable account data extraction and system inquiries via IBM MQ. Request/response patterns for asynchronous processing.</p>
+                        <p><strong>Requires:</strong> IBM MQ</p>
+                        <a href="./modules/mq-integration/index.html">View Module Guide →</a>
+                    </div>
+                </div>
+            </section>
+
+            <section class="section">
+                <div class="resources">
+                    <h3>📚 Key Resources</h3>
+                    <ul>
+                        <li>
+                            <a href="../system-overview.md">📄 System Overview (system-overview.md)</a><br>
+                            <small>Comprehensive single-source documentation with all modules, APIs, business rules, data models, and US patterns</small>
+                        </li>
+                        <li>
+                            <a href="../module-file-map.md">🗺️ Module File Map (module-file-map.md)</a><br>
+                            <small>Machine-readable mapping of source files to modules for code coverage attribution</small>
+                        </li>
+                        <li>
+                            <a href="../../README.md">📖 Main README</a><br>
+                            <small>Installation guide, application details, technical highlights, and component inventory</small>
+                        </li>
+                        <li>
+                            <a href="../../app/app-authorization-ims-db2-mq/README.md">🔐 Authorization Module README</a><br>
+                            <small>Detailed documentation for IMS-DB2-MQ authorization processing extension</small>
+                        </li>
+                        <li>
+                            <a href="../../app/app-transaction-type-db2/README.md">💾 Transaction Type Module README</a><br>
+                            <small>Detailed documentation for DB2 transaction type management extension</small>
+                        </li>
+                        <li>
+                            <a href="../../app/app-vsam-mq/README.md">📨 MQ Integration README</a><br>
+                            <small>Detailed documentation for VSAM-MQ account extraction extension</small>
+                        </li>
+                    </ul>
+                </div>
+            </section>
+
+            <section class="section">
+                <h2>🚀 How to Use This Documentation</h2>
+                <ol style="margin-left: 30px; font-size: 1.05em; line-height: 2;">
+                    <li><strong>Start with System Overview:</strong> Read <code>system-overview.md</code> for complete platform understanding</li>
+                    <li><strong>Identify Your Module:</strong> Find the module relevant to your User Story from the 12 modules listed</li>
+                    <li><strong>Review Module Guide:</strong> Click on the module card to access US-specific templates and patterns</li>
+                    <li><strong>Use US Templates:</strong> Apply module-specific User Story templates to your work</li>
+                    <li><strong>Reference Technical Details:</strong> Use APIs, data models, and business rules from system-overview.md</li>
+                    <li><strong>Apply Complexity Guidelines:</strong> Estimate story points using module-specific complexity guidelines</li>
+                    <li><strong>Write Acceptance Criteria:</strong> Use provided patterns for consistent, testable acceptance criteria</li>
+                </ol>
+            </section>
+        </div>
+
+        <footer>
+            <p><strong>CardDemo User Story Documentation Framework</strong></p>
+            <p>Version 1.0 | Last Updated: March 25, 2026</p>
+            <p>Technology Stack: COBOL, CICS, VSAM, JCL, DB2, IMS DB, IBM MQ</p>
+            <p><a href="../../LICENSE">Apache 2.0 License</a></p>
+        </footer>
+    </div>
+</body>
+</html>
